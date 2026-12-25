@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centre Dentaire Oralys | Carte de Visite Numérique</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-bgLight text-charcoal font-sans min-h-screen flex items-center justify-center p-0 sm:p-6 md:p-10 antialiased">
+
+    <!-- Conteneur Principal (Format Carte Mobile centrée sur desktop) -->
+    <main class="w-full sm:max-w-[440px] bg-white sm:rounded-3xl shadow-[0_20px_50px_-15px_rgba(42,123,124,0.12)] overflow-hidden relative animate-fade-in border border-gray-100/80">
+        
+        <!-- 1. ESPACE RÉSERVÉ : PHOTO DE COUVERTURE -->
+        <div class="relative h-48 w-full bg-oralys-light/60 group cursor-pointer photo-slot overflow-hidden" onclick="document.getElementById('coverInput').click()" title="Cliquez pour changer la photo de couverture">
+            <!-- Image prévisualisée (cachée par défaut) -->
+            <img id="coverPreview" src="couverture.jpeg" alt="Photo de couverture du cabinet" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            
+            <!-- Placeholder vide épuré -->
+            <div id="coverPlaceholder" class="hidden w-full h-full border-b-2 border-dashed border-oralys/25 flex flex-col items-center justify-center p-4 text-center transition-colors group-hover:bg-oralys-light">
+                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-oralys mb-2.5 group-hover:scale-105 transition-transform">
+                    <i data-lucide="image-plus" class="w-6 h-6"></i>
+                </div>
+                <span class="text-sm font-medium text-oralys-dark">Ajouter la photo de couverture</span>
+                <span class="text-xs text-muted mt-0.5">Cliquez ici pour prévisualiser</span>
+            </div>
+
+            <!-- Overlay de modification (affiché après ajout d'une photo) -->
+            <div id="coverOverlay" class="photo-overlay absolute inset-0 bg-charcoal/40 backdrop-blur-[2px] opacity-0 transition-opacity flex items-center justify-center text-white text-xs font-medium gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>Changer la photo</span>
+            </div>
+
+            <!-- Input file caché -->
+            <input type="file" id="coverInput" accept="image/*" class="hidden" onchange="previewImage(this, 'coverPreview', 'coverPlaceholder', 'coverOverlay')">
+        </div>
+
+        <!-- Contenu de la carte -->
+        <div class="px-6 pb-8 relative">
+            
+            <!-- 2. LOGO DU CENTRE (Circulaire) -->
+            <div class="flex justify-center -mt-16 mb-4 relative z-10">
+                <div class="w-32 h-32 rounded-full p-1.5 bg-white shadow-[0_8px_25px_rgba(42,123,124,0.15)]">
+                    <img id="avatarPreview" src="logo.jpeg" alt="Logo du Centre Dentaire Oralys" class="w-full h-full object-cover rounded-full">
+                </div>
+            </div>
+
+            <!-- 3. EN-TÊTE : NOM, SOUS-TITRE & BADGE -->
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-oralys-light text-oralys-dark text-xs font-medium mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-soft-pulse"></span>
+                    <span>Ouvert • Sur rendez-vous</span>
+                </div>
+                <h1 class="font-serif text-2xl sm:text-[26px] font-semibold text-charcoal tracking-tight">
+                    Centre Dentaire Oralys
+                </h1>
+                <p class="text-muted text-sm mt-1 font-normal">
+                    Soins dentaires &amp; Esthétique du sourire
+                </p>
+                <!-- Séparateur subtil couleur sable -->
+                <div class="w-12 h-0.5 bg-sand/50 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <!-- 4. BOUTON PRINCIPAL (CTA) : PRENDRE UN RENDEZ-VOUS -->
+            <div class="mb-7">
+                <button onclick="openBookingModal()" class="w-full py-3.5 px-5 rounded-2xl bg-oralys hover:bg-oralys-dark text-white font-medium text-[15px] shadow-[0_10px_20px_-8px_rgba(42,123,124,0.5)] hover:shadow-[0_14px_24px_-8px_rgba(42,123,124,0.6)] transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-[0.98]">
+                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    <span>Prendre un rendez-vous</span>
+                </button>
+            </div>
+
+            <!-- 5. BOUTONS D'ACTIONS RAPIDES (Grille 4 icônes) -->
+            <div class="grid grid-cols-4 gap-3 mb-7">
+                <!-- Appeler -->
+                <a href="tel:0524464062" class="flex flex-col items-center gap-1.5 group">
+                    <div class="w-13 h-13 p-3.5 rounded-2xl bg-bgLight text-oralys group-hover:bg-oralys group-hover:text-white transition-all duration-200 shadow-sm border border-gray-100">
+                        <i data-lucide="phone" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-medium text-charcoal/80 group-hover:text-oralys transition-colors">Appeler</span>
+                </a>
+
+                <!-- WhatsApp -->
+                <a href="#" id="quickWhatsapp" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 group">
+                    <div class="w-13 h-13 p-3.5 rounded-2xl bg-bgLight text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-200 shadow-sm border border-gray-100">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-medium text-charcoal/80 group-hover:text-emerald-600 transition-colors">WhatsApp</span>
+                </a>
+
+                <!-- Localisation -->
+                <a href="https://maps.app.goo.gl/SbFeLPh5L9tSGcuU6" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 group">
+                    <div class="w-13 h-13 p-3.5 rounded-2xl bg-bgLight text-sand group-hover:bg-sand group-hover:text-white transition-all duration-200 shadow-sm border border-gray-100">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-medium text-charcoal/80 group-hover:text-sand transition-colors">Carte</span>
+                </a>
+
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/centredentaireoralys?avpt=cjhtam1pYTdtaGJm" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 group">
+                    <div class="w-13 h-13 p-3.5 rounded-2xl bg-bgLight text-pink-600 group-hover:bg-gradient-to-tr group-hover:from-amber-500 group-hover:via-pink-500 group-hover:to-purple-600 group-hover:text-white transition-all duration-200 shadow-sm border border-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+                            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"></circle>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-charcoal/80 group-hover:text-pink-600 transition-colors">Instagram</span>
+                </a>
+            </div>
+
+            <!-- 6. SECTION COORDONNÉES DÉTAILLÉES -->
+            <div class="mb-7">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-muted mb-3 px-1">Coordonnées</h2>
+                <div class="space-y-2.5">
+                    
+                    <!-- Téléphone fixe -->
+                    <a href="tel:0524464062" class="flex items-center justify-between p-3.5 rounded-2xl bg-bgLight/70 hover:bg-oralys-light/70 border border-gray-100 transition-colors group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-oralys shadow-sm">
+                                <i data-lucide="phone-call" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-muted font-medium">Téléphone fixe</p>
+                                <p class="text-sm font-semibold text-charcoal">0524 46 40 62</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="event.preventDefault(); copyText('0524464062', 'Numéro copié !');" class="p-2 text-muted hover:text-oralys transition-colors" title="Copier le numéro">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </a>
+
+                    <!-- WhatsApp -->
+                    <a href="#" id="rowWhatsapp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-2xl bg-bgLight/70 hover:bg-emerald-50/70 border border-gray-100 transition-colors group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-600 shadow-sm">
+                                <i data-lucide="message-square" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-muted font-medium">WhatsApp</p>
+                                <p class="text-sm font-semibold text-charcoal">+212 618 85 15 35</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="event.preventDefault(); copyText('+212618851535', 'WhatsApp copié !');" class="p-2 text-muted hover:text-emerald-600 transition-colors" title="Copier le numéro WhatsApp">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </a>
+
+                    <!-- Instagram -->
+                    <a href="https://www.instagram.com/centredentaireoralys?avpt=cjhtam1pYTdtaGJm" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-2xl bg-bgLight/70 hover:bg-pink-50/50 border border-gray-100 transition-colors group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-pink-600 shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                                    <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+                                    <circle cx="12" cy="12" r="4"></circle>
+                                    <circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"></circle>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-muted font-medium">Instagram</p>
+                                <p class="text-sm font-semibold text-charcoal">@centredentaireoralys</p>
+                            </div>
+                        </div>
+                        <i data-lucide="external-link" class="w-4 h-4 text-muted group-hover:text-pink-600 mr-2 transition-colors"></i>
+                    </a>
+
+                    <!-- Localisation -->
+                    <a href="https://maps.app.goo.gl/SbFeLPh5L9tSGcuU6" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-2xl bg-bgLight/70 hover:bg-sand-light/70 border border-gray-100 transition-colors group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-sand shadow-sm">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-muted font-medium">Localisation</p>
+                                <p class="text-sm font-semibold text-charcoal">Voir l'itinéraire sur Google Maps</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-muted group-hover:text-sand mr-1 transition-colors"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 7. GALERIE DU CABINET -->
+            <div class="mb-7">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Galerie du cabinet</h2>
+                    <span class="text-[11px] text-oralys/80 font-medium">4 photos</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Accueil du cabinet -->
+                    <div class="aspect-square rounded-2xl bg-bgLight cursor-pointer overflow-hidden relative photo-slot group" onclick="document.getElementById('galleryInput1').click()">
+                        <img id="galleryPreview1" src="galerie/1.jpeg" alt="Accueil du Centre Dentaire Oralys" class="w-full h-full object-cover">
+                        <div id="galleryPlaceholder1" class="hidden w-full h-full flex flex-col items-center justify-center text-muted group-hover:text-oralys transition-colors">
+                            <i data-lucide="plus" class="w-5 h-5 mb-1"></i>
+                            <span class="text-[11px] font-medium">Photo 1</span>
+                        </div>
+                        <div id="galleryOverlay1" class="photo-overlay absolute inset-0 bg-charcoal/40 opacity-0 transition-opacity flex items-center justify-center text-white">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </div>
+                        <input type="file" id="galleryInput1" accept="image/*" class="hidden" onchange="previewImage(this, 'galleryPreview1', 'galleryPlaceholder1', 'galleryOverlay1')">
+                    </div>
+
+                    <!-- Aligneur dentaire -->
+                    <div class="aspect-square rounded-2xl bg-bgLight cursor-pointer overflow-hidden relative photo-slot group" onclick="document.getElementById('galleryInput2').click()">
+                        <img id="galleryPreview2" src="galerie/2.jpeg" alt="Aligneur dentaire et modèle orthodontique" class="w-full h-full object-cover">
+                        <div id="galleryPlaceholder2" class="hidden w-full h-full flex flex-col items-center justify-center text-muted group-hover:text-oralys transition-colors">
+                            <i data-lucide="plus" class="w-5 h-5 mb-1"></i>
+                            <span class="text-[11px] font-medium">Photo 2</span>
+                        </div>
+                        <div id="galleryOverlay2" class="photo-overlay absolute inset-0 bg-charcoal/40 opacity-0 transition-opacity flex items-center justify-center text-white">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </div>
+                        <input type="file" id="galleryInput2" accept="image/*" class="hidden" onchange="previewImage(this, 'galleryPreview2', 'galleryPlaceholder2', 'galleryOverlay2')">
+                    </div>
+
+                    <!-- Résultat esthétique avant et après -->
+                    <div class="aspect-square rounded-2xl bg-bgLight cursor-pointer overflow-hidden relative photo-slot group" onclick="document.getElementById('galleryInput3').click()">
+                        <img id="galleryPreview3" src="galerie/3.jpeg" alt="Résultat esthétique dentaire avant et après" class="w-full h-full object-cover">
+                        <div id="galleryPlaceholder3" class="hidden w-full h-full flex flex-col items-center justify-center text-muted group-hover:text-oralys transition-colors">
+                            <i data-lucide="plus" class="w-5 h-5 mb-1"></i>
+                            <span class="text-[11px] font-medium">Photo 3</span>
+                        </div>
+                        <div id="galleryOverlay3" class="photo-overlay absolute inset-0 bg-charcoal/40 opacity-0 transition-opacity flex items-center justify-center text-white">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </div>
+                        <input type="file" id="galleryInput3" accept="image/*" class="hidden" onchange="previewImage(this, 'galleryPreview3', 'galleryPlaceholder3', 'galleryOverlay3')">
+                    </div>
+
+                    <!-- Soin dentaire avant et après -->
+                    <div class="aspect-square rounded-2xl bg-bgLight cursor-pointer overflow-hidden relative photo-slot group" onclick="document.getElementById('galleryInput4').click()">
+                        <img id="galleryPreview4" src="galerie/4.jpeg" alt="Soin dentaire avant et après" class="w-full h-full object-cover">
+                        <div id="galleryPlaceholder4" class="hidden w-full h-full flex flex-col items-center justify-center text-muted group-hover:text-oralys transition-colors">
+                            <i data-lucide="plus" class="w-5 h-5 mb-1"></i>
+                            <span class="text-[11px] font-medium">Photo 4</span>
+                        </div>
+                        <div id="galleryOverlay4" class="photo-overlay absolute inset-0 bg-charcoal/40 opacity-0 transition-opacity flex items-center justify-center text-white">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </div>
+                        <input type="file" id="galleryInput4" accept="image/*" class="hidden" onchange="previewImage(this, 'galleryPreview4', 'galleryPlaceholder4', 'galleryOverlay4')">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. SOLUTIONS DENTAIRES -->
+            <div class="mb-7">
+                <div class="mb-3 px-1">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Nos solutions dentaires</h2>
+                    <p class="text-[11px] text-muted mt-1">Des soins adaptés à vos besoins</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                        <img src="solution/1.jpeg" alt="Présentation d'une solution d'implant dentaire" class="aspect-square w-full object-cover" loading="lazy">
+                        <h3 class="px-3 py-2.5 text-xs font-semibold text-charcoal">Implantologie</h3>
+                    </article>
+                    <article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                        <img src="solution/2.jpeg" alt="Aligneur et appareil orthodontique" class="aspect-square w-full object-cover" loading="lazy">
+                        <h3 class="px-3 py-2.5 text-xs font-semibold text-charcoal">Orthodontie</h3>
+                    </article>
+                    <article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                        <img src="solution/3.jpeg" alt="Résultat de blanchiment dentaire avant et après" class="aspect-square w-full object-cover" loading="lazy">
+                        <h3 class="px-3 py-2.5 text-xs font-semibold text-charcoal">Blanchiment dentaire</h3>
+                    </article>
+                    <article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                        <img src="solution/4.jpeg" alt="Soin dentaire en cabinet" class="aspect-square w-full object-cover" loading="lazy">
+                        <h3 class="px-3 py-2.5 text-xs font-semibold text-charcoal">Soins dentaires</h3>
+                    </article>
+                </div>
+            </div>
+
+            <!-- 9. BOUTONS UTILITAIRES EN BAS -->
+            <div class="pt-4 border-t border-gray-100">
+                <div class="grid grid-cols-3 gap-2">
+                    <!-- Enregistrer le contact (vCard) -->
+                    <button onclick="downloadVCard()" class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-oralys-light/60 hover:bg-oralys-light text-oralys-dark transition-colors text-xs font-medium">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Contact</span>
+                    </button>
+
+                    <!-- Partager -->
+                    <button onclick="shareCard()" class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-bgLight hover:bg-gray-100 text-charcoal transition-colors text-xs font-medium">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Partager</span>
+                    </button>
+
+                    <!-- QR Code -->
+                    <button onclick="openQRModal()" class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl bg-bgLight hover:bg-gray-100 text-charcoal transition-colors text-xs font-medium">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span>QR Code</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer discret -->
+            <p class="text-center text-[11px] text-muted/70 mt-6">
+                © <span id="year"></span> Centre Dentaire Oralys
+            </p>
+        </div>
+    </main>
+
+    <!-- MODALE : PRENDRE UN RENDEZ-VOUS -->
+    <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/40 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-fade-in">
+            <button onclick="closeModal('bookingModal')" class="absolute top-4 right-4 p-2 rounded-full text-muted hover:bg-bgLight hover:text-charcoal transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            
+            <div class="w-12 h-12 rounded-2xl bg-oralys-light text-oralys flex items-center justify-center mb-4">
+                <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-charcoal mb-1">Prendre rendez-vous</h3>
+            <p class="text-xs text-muted mb-5">Choisissez votre mode de réservation au Centre Dentaire Oralys.</p>
+
+            <!-- Lien direct vers le futur site web de réservation -->
+            <a id="externalBookingLink" href="#" target="_blank" rel="noopener noreferrer" onclick="handleExternalBooking(event)" class="w-full py-3 px-4 rounded-xl bg-oralys hover:bg-oralys-dark text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors mb-4">
+                <span>Ouvrir le site de réservation</span>
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+            </a>
+
+            <div class="relative flex py-2 items-center mb-3">
+                <div class="flex-grow border-t border-gray-100"></div>
+                <span class="flex-shrink mx-3 text-[11px] text-muted uppercase">ou demande rapide</span>
+                <div class="flex-grow border-t border-gray-100"></div>
+            </div>
+
+            <!-- Formulaire rapide (envoie vers WhatsApp) -->
+            <form onsubmit="submitQuickBooking(event)" class="space-y-3">
+                <input type="text" id="patientName" required placeholder="Votre nom complet" class="w-full px-3.5 py-2.5 rounded-xl bg-bgLight border border-gray-200 text-sm focus:outline-none focus:border-oralys focus:ring-1 focus:ring-oralys">
+                <input type="text" id="bookingReason" placeholder="Motif (ex: Détartrage, Consultation...)" class="w-full px-3.5 py-2.5 rounded-xl bg-bgLight border border-gray-200 text-sm focus:outline-none focus:border-oralys focus:ring-1 focus:ring-oralys">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-medium flex items-center justify-center gap-2 transition-colors border border-emerald-200/60">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Demander sur WhatsApp</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE : QR CODE -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/40 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl relative text-center animate-fade-in">
+            <button onclick="closeModal('qrModal')" class="absolute top-4 right-4 p-2 rounded-full text-muted hover:bg-bgLight hover:text-charcoal transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-serif text-xl font-semibold text-charcoal mb-1">Scanner la carte</h3>
+            <p class="text-xs text-muted mb-5">Centre Dentaire Oralys</p>
+            
+            <div id="qrcodeContainer" class="flex justify-center p-4 bg-white rounded-2xl border border-gray-100 shadow-inner mb-4"></div>
+            
+            <p class="text-[11px] text-muted">Présentez ce QR Code à vos patients pour un accès instantané.</p>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-charcoal text-white text-xs font-medium shadow-lg flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">Copié !</span>
+    </div>
+
+</body>
+</html>
